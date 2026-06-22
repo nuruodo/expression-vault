@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Expression Vault</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="vault">
+    <header class="top-bar">
+      <div class="search-wrap">
+        <svg class="search-icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <circle cx="5" cy="5" r="3.25" fill="none" stroke="currentColor" stroke-width="1.25" />
+          <line x1="7.5" y1="7.5" x2="10.5" y2="10.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search name, tags, notes…"
+          aria-label="Search expressions"
+        />
+      </div>
+      <div class="top-bar__actions">
+        <button type="button" id="btn-add-category" class="btn btn--secondary" aria-label="Add category">
+          <span class="btn__icon" aria-hidden="true">+</span>
+          <span class="btn__label">Category</span>
+        </button>
+        <button type="button" id="btn-grab-from-selection" class="btn btn--secondary btn--accent" aria-label="Grab from Selection">
+          <span class="btn__icon" aria-hidden="true">+</span>
+          <span class="btn__label">Grab from Selection</span>
+        </button>
+        <button type="button" id="btn-add-expression" class="btn btn--primary" aria-label="Add expression">
+          <span class="btn__icon" aria-hidden="true">+</span>
+          <span class="btn__label">Expression</span>
+        </button>
+        <div class="settings">
+          <button
+            type="button"
+            id="btn-settings"
+            class="btn btn--icon settings__trigger"
+            aria-label="Settings"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="settings-menu"
+          >
+            <svg class="settings__icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M6.8 1.2 6.5 2.3l-.9.3-.8-.5-.9.9.5.8-.3.9-1.1.3v1.2l1.1.3.3.9-.5.8.9.9.8-.5.9.3.3 1.1h1.2l.3-1.1.9-.3.8.5.9-.9-.5-.8.3-.9 1.1-.3V4.8l-1.1-.3-.3-.9.5-.8-.9-.9-.8.5-.9-.3L7.8 1.2H6.8zM6 4.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"
+              />
+            </svg>
+          </button>
+          <div class="settings-menu" id="settings-menu" role="menu" hidden>
+            <button type="button" class="settings-menu__item" role="menuitem" data-action="export-library">
+              Export Library
+            </button>
+            <button type="button" class="settings-menu__item" role="menuitem" data-action="import-library">
+              Import Library
+            </button>
+          </div>
+        </div>
+        <input
+          type="file"
+          id="import-file-input"
+          accept=".json,application/json"
+          hidden
+          aria-hidden="true"
+        />
+      </div>
+    </header>
+
+    <div class="main-body">
+      <aside class="sidebar" aria-label="Categories">
+        <div class="sidebar__header">
+          <span class="sidebar__title">Browse</span>
+        </div>
+        <div class="sidebar__filters" id="sidebar-filters"></div>
+        <div class="sidebar__list" id="category-list"></div>
+      </aside>
+
+      <main class="content" aria-label="Expressions">
+        <div class="content__header">
+          <span class="content__title" id="content-title">Expressions</span>
+          <span class="content__count" id="content-count">0 items</span>
+        </div>
+        <div class="content__list" id="expression-list"></div>
+      </main>
+    </div>
+
+    <div
+      id="notification-toast"
+      class="notification-toast"
+      hidden
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <span class="notification-toast__message"></span>
+    </div>
+  </div>
+
+  <div class="modal" id="expression-modal" hidden aria-hidden="true">
+    <div class="modal__backdrop" data-action="modal-close"></div>
+    <div class="modal__dialog" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+      <header class="modal__header">
+        <h2 id="modal-title" class="modal__title">Add Expression</h2>
+      </header>
+      <form id="expression-form" class="modal__form">
+        <input type="hidden" id="expr-id" name="id" value="" />
+
+        <label class="field">
+          <span class="field__label">Name</span>
+          <input type="text" id="expr-name" name="name" class="field__input" required autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Category</span>
+          <select id="expr-category" name="categoryId" class="field__input field__select" required></select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Notes</span>
+          <input type="text" id="expr-notes" name="notes" class="field__input" autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Tags</span>
+          <input type="text" id="expr-tags" name="tags" class="field__input" placeholder="Comma-separated" autocomplete="off" />
+        </label>
+
+        <div class="field field--grow" id="expr-code-section">
+          <div class="field__label-row">
+            <span class="field__label">Expression Code</span>
+            <button type="button" class="btn btn--sm btn--accent" data-action="grab-from-ae">
+              Grab from AE
+            </button>
+          </div>
+          <textarea
+            id="expr-code-modal"
+            name="code"
+            class="field__input field__textarea"
+            rows="6"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="// Paste, type, or grab an expression from After Effects…"
+          ></textarea>
+        </div>
+
+        <footer class="modal__footer">
+          <button type="button" class="btn" data-action="modal-close">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/CSInterface.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/host-bridge.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
