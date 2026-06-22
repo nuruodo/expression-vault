@@ -1,4 +1,4 @@
-/* Minimal CSInterface for CEP ExtendScript bridge */
+/* Minimal CSInterface shim for Adobe CEP ExtendScript bridge. */
 function CSInterface() {}
 
 CSInterface.prototype.evalScript = function (script, callback) {
